@@ -8,7 +8,8 @@ from werkzeug.middleware.proxy_fix import ProxyFix
 
 from database import (
     init_db, save_result, get_results, log_event,
-    create_user, verify_user, log_visit
+    create_user, verify_user, log_visit,
+    get_users, get_security_logs
 )
 
 app = Flask(__name__)
@@ -65,6 +66,25 @@ def login_required(func):
     def wrapper(*args, **kwargs):
         if "user_id" not in session:
             return redirect(url_for("login"))
+        return func(*args, **kwargs)
+    return wrapper
+
+
+# Comma-separated list of admin emails, set in Render > Environment as ADMIN_EMAILS
+ADMIN_EMAILS = {
+    e.strip().lower()
+    for e in os.environ.get("ADMIN_EMAILS", "").split(",")
+    if e.strip()
+}
+
+
+def admin_required(func):
+    @wraps(func)
+    def wrapper(*args, **kwargs):
+        if "user_id" not in session:
+            return redirect(url_for("login"))
+        if session.get("email", "").lower() not in ADMIN_EMAILS:
+            return "Forbidden", 403
         return func(*args, **kwargs)
     return wrapper
 
@@ -328,6 +348,70 @@ def dashboard():
     )
 
 
+ADMIN_HTML = """
+<!DOCTYPE html>
+<html>
+<head>
+<title>MIRAI Admin</title>
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<style>
+body{font-family:Arial;background:#101827;color:white;padding:30px 15px;text-align:center}
+.container{max-width:900px;margin:auto}
+.card{background:#1e293b;padding:22px;border-radius:12px;margin:12px}
+.number{color:#38bdf8;font-size:30px}
+table{width:100%;background:#1e293b;border-collapse:collapse;font-size:14px}
+td,th{padding:11px;border-bottom:1px solid #334155;word-break:break-all}
+a{color:#38bdf8}
+</style>
+</head>
+<body>
+<div class="container">
+<h1>Admin</h1>
+<div class="card">Registered Users: <span class="number">{{ users|length }}</span></div>
+<h2>Users</h2>
+<table>
+<tr><th>ID</th><th>Email</th><th>Registered</th><th>Attempts</th></tr>
+{% for u in users %}
+<tr>
+<td>{{ u["id"] }}</td>
+<td>{{ u["email"] }}</td>
+<td>{{ u["created_at"] }}</td>
+<td>{{ u["attempts"] }}</td>
+</tr>
+{% else %}
+<tr><td colspan="4">No users yet.</td></tr>
+{% endfor %}
+</table>
+<h2>Recent Security Events</h2>
+<table>
+<tr><th>Event</th><th>Details</th><th>Time</th></tr>
+{% for e in logs %}
+<tr>
+<td>{{ e["event"] }}</td>
+<td>{{ e["details"] }}</td>
+<td>{{ e["created_at"] }}</td>
+</tr>
+{% else %}
+<tr><td colspan="3">No events yet.</td></tr>
+{% endfor %}
+</table>
+<p><a href="/">Back to Quiz</a></p>
+</div>
+</body>
+</html>
+"""
+
+
+@app.route("/admin")
+@admin_required
+def admin():
+    return render_template_string(
+        ADMIN_HTML,
+        users=get_users(),
+        logs=get_security_logs(30)
+    )
+
+
 @app.route("/mirai")
 @login_required
 def mirai():
@@ -335,4 +419,5 @@ def mirai():
 
 
 if __name__ == "__main__":
-    app.run(host="0.0.0.0", port=5000, debug=false)
+    app.run(host="0.0.0.0", port=5000,
+            debug=False)
