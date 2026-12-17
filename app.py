@@ -1,5 +1,5 @@
 
-from flask import Flask, render_template_string, request
+from flask import Flask, render_template, render_template_string, request
 from flask import request, redirect, url_for
 
 from database import init_db, save_result, get_results, init_security_logs, log_event
