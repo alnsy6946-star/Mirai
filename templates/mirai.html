@@ -1,0 +1,91 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#09090f">
+<title>MIRAI — Transform Your World</title>
+<style>
+*{box-sizing:border-box}
+body{margin:0;background:#09090f;color:#fff;font-family:Arial,sans-serif}
+header{padding:25px 7%;display:flex;justify-content:space-between;align-items:center;border-bottom:1px solid #252535}
+.logo{font-size:25px;font-weight:bold;letter-spacing:4px;color:#b7a2ff}
+header span{color:#aaa;font-size:13px}
+main{max-width:850px;margin:65px auto;padding:20px;text-align:center}
+h1{font-size:clamp(35px,7vw,58px);margin:10px 0}
+h1 span{color:#b7a2ff}
+.subtitle{color:#aaa;line-height:1.7}
+.upload{margin:35px auto;padding:45px 20px;border:2px dashed #65549b;border-radius:20px;background:#151421}
+.upload input{max-width:100%;margin-top:20px}
+button{background:#9475f5;color:white;border:0;border-radius:10px;padding:13px 20px;font-size:15px;cursor:pointer;margin:7px}
+button:hover{opacity:.85}
+.preview{display:none;margin:30px auto}
+img{max-width:100%;max-height:430px;border-radius:15px}
+.filters{display:flex;justify-content:center;flex-wrap:wrap;gap:8px;margin:20px 0}
+.filters button{background:#252338}
+.filters button.active{background:#7656d9}
+#download{background:#7656d9}
+footer{color:#777;text-align:center;padding:30px;font-size:12px}
+</style>
+</head>
+<body>
+<header><div class="logo">MIRAI</div><span>CREATE YOUR NEXT WORLD</span></header>
+<main>
+<h1>Imagine. <span>Transform.</span></h1>
+<p class="subtitle">Upload your photo and give it a completely different look.</p>
+<div class="upload">
+<h3>Choose your photo</h3>
+<p class="subtitle">Select an image from your device to get started.</p>
+<input type="file" id="file" accept="image/*">
+</div>
+<section class="preview" id="preview">
+<img id="photo" alt="Your transformed photo">
+<h3>Choose your style</h3>
+<div class="filters">
+<button class="active" data-filter="none">Original</button>
+<button data-filter="grayscale(1)">Black & White</button>
+<button data-filter="sepia(1)">Vintage</button>
+<button data-filter="contrast(1.5) saturate(1.4)">Dream</button>
+<button data-filter="hue-rotate(100deg) saturate(1.5)">Fantasy</button>
+<button data-filter="saturate(2) contrast(1.2)">Vivid</button>
+</div>
+<button id="download">Save your creation</button>
+</section>
+</main>
+<footer>MIRAI — Your imagination, reimagined.</footer>
+<script>
+const file=document.getElementById('file');
+const photo=document.getElementById('photo');
+const preview=document.getElementById('preview');
+let currentFilter='none';
+file.addEventListener('change',()=>{
+ const f=file.files[0];
+ if(!f)return;
+ if(!f.type.startsWith('image/'))return alert('Please choose an image.');
+ photo.src=URL.createObjectURL(f);
+ preview.style.display='block';
+});
+document.querySelectorAll('[data-filter]').forEach(btn=>{
+ btn.addEventListener('click',()=>{
+  currentFilter=btn.dataset.filter;
+  photo.style.filter=currentFilter;
+  document.querySelectorAll('[data-filter]').forEach(b=>b.classList.remove('active'));
+  btn.classList.add('active');
+ });
+});
+document.getElementById('download').addEventListener('click',()=>{
+ if(!photo.src)return;
+ const canvas=document.createElement('canvas');
+ canvas.width=photo.naturalWidth;
+ canvas.height=photo.naturalHeight;
+ const ctx=canvas.getContext('2d');
+ ctx.filter=currentFilter;
+ ctx.drawImage(photo,0,0);
+ const a=document.createElement('a');
+ a.download='mirai-creation.png';
+ a.href=canvas.toDataURL('image/png');
+ a.click();
+});
+</script>
+</body>
+</html>

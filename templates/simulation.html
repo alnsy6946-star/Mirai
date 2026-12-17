@@ -1,0 +1,25 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>RemoteLab</title>
+<style>
+body{font-family:Arial;background:#101827;color:white;display:grid;place-items:center;min-height:100vh;margin:0}
+.card{background:#1d293b;padding:28px;border-radius:14px;width:min(90%,380px)}
+input[type=email],button{box-sizing:border-box;width:100%;padding:14px;margin-top:16px;border:0;border-radius:8px}
+button{background:#3b82f6;color:white;font-size:16px;cursor:pointer}
+label{display:block;margin-top:18px}
+</style>
+</head>
+<body>
+<div class="card">
+<h2>RemoteLab</h2>
+<form method="POST" action="/simulation">
+<input name="test_email" type="email" placeholder="Email" required>
+<label><input type="checkbox" name="consent" required> I agree</label>
+<button type="submit">Enter</button>
+</form>
+</div>
+</body>
+</html>
