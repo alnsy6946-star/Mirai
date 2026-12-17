@@ -126,6 +126,20 @@ def verify_user(email, password):
     return None
 
 
+def get_users():
+    """All users with their number of quiz attempts. Never returns passwords."""
+    with db() as conn:
+        return conn.execute(
+            """
+            SELECT u.id, u.email, u.created_at, COUNT(q.id) AS attempts
+            FROM users u
+            LEFT JOIN quiz_results q ON q.user_id = u.id
+            GROUP BY u.id
+            ORDER BY u.id DESC
+            """
+        ).fetchall()
+
+
 def get_user(user_id):
     with db() as conn:
         return conn.execute(
